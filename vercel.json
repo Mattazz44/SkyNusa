@@ -10,7 +10,8 @@
     },
     "backend": {
       "root": "server",
-      "framework": "fastify"
+      "runtime": "container",
+      "entrypoint": "Dockerfile"
     }
   },
   "rewrites": [
