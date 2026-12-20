@@ -11,7 +11,7 @@ import { flushHistory, getHistoryStats, startHistoryPersistence } from "./servic
 
 const parsedPort = Number(process.env.PORT || 3001);
 const PORT = Number.isInteger(parsedPort) && parsedPort >= 1 && parsedPort <= 65535 ? parsedPort : 3001;
-const HOST = process.env.HOST || "127.0.0.1";
+const HOST = process.env.HOST || (process.env.VERCEL ? "0.0.0.0" : "127.0.0.1");
 
 // Restrict CORS to explicit allowlist (comma-separated CORS_ORIGINS env var) or localhost in dev
 const configuredOrigins = (process.env.CORS_ORIGINS || "")
@@ -59,7 +59,11 @@ function checkRateLimit(
 
 function parseTrustProxy(): boolean | ((address: string, hop: number) => boolean) {
   const raw = process.env.TRUST_PROXY?.trim().toLowerCase();
-  if (!raw || raw === "false" || raw === "0") return false;
+  if (!raw) {
+    // Vercel sits behind 1 trusted edge proxy hop
+    return process.env.VERCEL ? (_addr, hop) => hop <= 1 : false;
+  }
+  if (raw === "false" || raw === "0") return false;
   if (raw === "true") return (_addr, hop) => hop <= 1;
   const hops = Number(raw);
   if (Number.isInteger(hops) && hops >= 1 && hops <= 5) {
@@ -207,8 +211,8 @@ try {
   await app.listen({ port: PORT, host: HOST });
   app.log.info(`SkyNusa backend listening at http://${HOST}:${PORT}`);
 
-  // Background recorder: keeps Riwayat filled with real traffic even when nobody has the app open
-  if (process.env.RECORD_HISTORY !== "off") {
+  // Background recorder: runs on persistent servers; skipped on ephemeral serverless runtimes
+  if (process.env.RECORD_HISTORY !== "off" && !process.env.VERCEL) {
     const record = () => {
       void getFlightsSnapshot("live", "sea").catch(() => undefined);
     };

@@ -13,7 +13,9 @@ export interface HistoryFrame {
 const RETENTION_MS = 3 * 60 * 60 * 1000;
 export const FRAME_INTERVAL_MS = 20_000;
 const SAVE_INTERVAL_MS = 60_000;
-const DATA_DIR = path.resolve(process.cwd(), ".data");
+const DATA_DIR = process.env.VERCEL
+  ? path.join("/tmp", "skynusa-data")
+  : path.resolve(process.cwd(), ".data");
 const DATA_FILE = path.join(DATA_DIR, "history.json");
 
 let frames: HistoryFrame[] = [];
