@@ -1,7 +1,6 @@
 {
   "name": "skynusa",
   "version": "1.0.0",
-  "type": "module",
   "license": "MIT",
   "private": true,
   "description": "SkyNusa: Indonesian Airspace Telemetry Full-Stack PWA",
